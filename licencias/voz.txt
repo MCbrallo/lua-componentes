@@ -1,0 +1,6 @@
+Whisper (OpenAI), MIT License for the code and large-v3-turbo, Apache License 2.0 as published on Hugging Face for small. https://github.com/openai/whisper
+whisper-large-v3-turbo-gl-v1.0 (Proxecto Nós, Universidade de Santiago de Compostela), Apache License 2.0. Modified: converted to ggml format and quantized.
+wav2vec2-large-xlsr-53-spanish and wav2vec2-large-xlsr-53-english (Jonatas Grosman), Apache License 2.0. Modified: exported to ONNX and quantized.
+Nos_ASR-wav2vec2-large-xlsr-53-gl-with-lm (Proxecto Nós), Apache License 2.0. Modified: exported to ONNX and quantized, without the language model.
+Silero VAD (Silero Team), MIT License. https://github.com/snakers4/silero-vad
+Apache License 2.0: MODNet-LICENSE.txt in this folder has the full text.

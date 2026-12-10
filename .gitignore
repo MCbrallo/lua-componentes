@@ -1,0 +1,5 @@
+*.onnx
+*.bin
+*.zip
+huellas.txt
+__pycache__/
