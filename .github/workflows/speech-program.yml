@@ -1,0 +1,63 @@
+# Builds the speech-to-text program that Lua downloads: whisper.cpp with Vulkan plus transcribe.cpp, the line protocol
+# Lua talks to. The Windows binaries published by whisper.cpp do not include Vulkan. The zip also carries the Silero VAD
+# model and the alphabets of the word aligners (speech/), and it is published as an asset of release v1.
+name: Speech-to-text program
+on:
+  push:
+    branches: [main]
+    paths: [transcribe.cpp, speech/**, .github/workflows/speech-program.yml]
+  workflow_dispatch:
+permissions: { contents: write }
+env:
+  WHISPER: v1.9.6
+  VULKAN: '1.4.350.0'
+  ASSET: speech_program_3.zip
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: components }
+      - name: Vulkan SDK
+        shell: pwsh
+        run: |
+          curl.exe -sSfLo $env:RUNNER_TEMP/vk.exe "https://sdk.lunarg.com/sdk/download/$env:VULKAN/windows/vulkansdk-windows-X64-$env:VULKAN.exe"
+          Start-Process -Wait "$env:RUNNER_TEMP/vk.exe" '--accept-licenses --default-answer --confirm-command install'
+          "VULKAN_SDK=C:\VulkanSDK\$env:VULKAN" >> $env:GITHUB_ENV; "C:\VulkanSDK\$env:VULKAN\bin" >> $env:GITHUB_PATH
+      - name: Sources
+        shell: pwsh
+        run: |
+          git clone -q --depth 1 -b $env:WHISPER https://github.com/ggml-org/whisper.cpp w
+          git -C w log -1 --format=%H
+          New-Item -ItemType Directory w/examples/lua | Out-Null
+          Copy-Item components/transcribe.cpp w/examples/lua/
+          "add_executable(transcribe transcribe.cpp)`ntarget_link_libraries(transcribe PRIVATE whisper)" | Set-Content w/examples/lua/CMakeLists.txt
+          Add-Content w/CMakeLists.txt "`nadd_subdirectory(examples/lua)"
+      # clang: several times faster on the CPU than MSVC for this code
+      - name: Build
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cmake -S w -B b -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DWHISPER_BUILD_EXAMPLES=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_SERVER=OFF -DBUILD_SHARED_LIBS=ON -DGGML_BACKEND_DL=ON -DGGML_NATIVE=OFF -DGGML_CPU_ALL_VARIANTS=ON -DGGML_VULKAN=ON -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=ON || exit /b 1
+          cmake --build b || exit /b 1
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory whisper | Out-Null
+          Get-ChildItem b/bin -Include transcribe.exe,*.dll -Recurse | Where-Object Name -ne parakeet.dll | Copy-Item -Destination whisper
+          # the Microsoft C++ runtime, from the Visual Studio redistributables; a fresh Windows does not have it
+          $crt = Get-ChildItem 'C:\Program Files\Microsoft Visual Studio\2022\*\VC\Redist\MSVC\*\x64\Microsoft.VC143.CRT' | Sort-Object FullName | Select-Object -Last 1
+          foreach ($d in 'msvcp140.dll','msvcp140_1.dll','vcruntime140.dll','vcruntime140_1.dll') { Copy-Item (Join-Path $crt $d) whisper }
+          Copy-Item components/speech/* whisper
+          Copy-Item w/LICENSE whisper/LICENSE_whisper.cpp.txt
+          Copy-Item components/licenses/Silero-LICENSE.txt whisper/LICENSE_silero_vad.txt
+          Get-ChildItem whisper | Format-Table Name,Length
+          "cards" | ./whisper/transcribe.exe
+          if ($LASTEXITCODE) { throw "transcribe.exe did not start" }
+          Compress-Archive whisper/* $env:ASSET
+          (Get-FileHash $env:ASSET -Algorithm SHA256).Hash.ToLower()
+      - name: Publish
+        shell: pwsh
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release upload v1 $env:ASSET --clobber -R $env:GITHUB_REPOSITORY

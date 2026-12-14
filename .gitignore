@@ -1,5 +1,5 @@
 *.onnx
+!speech/silero_vad.onnx
 *.bin
 *.zip
-huellas.txt
 __pycache__/
