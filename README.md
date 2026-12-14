@@ -17,7 +17,7 @@ The files are in [Releases](../../releases).
 | `align_es.onnx` | The time of each word in Spanish | Jonatas Grosman, [wav2vec2-large-xlsr-53-spanish](https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-spanish) | Apache 2.0 | `808d18ec64464a71f82bf318653b4d0ba6c5444bf8080ad1472ee2e635419f2b` |
 | `align_en.onnx` | The time of each word in English | Jonatas Grosman, [wav2vec2-large-xlsr-53-english](https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-english) | Apache 2.0 | `c13fbb32afc939c1bcb220faf2bd0aefe6e49b45478a03e45a739db8708fb4dc` |
 | `align_gl.onnx` | The time of each word in Galician | Proxecto Nós, [Nos_ASR-wav2vec2-large-xlsr-53-gl-with-lm](https://huggingface.co/proxectonos/Nos_ASR-wav2vec2-large-xlsr-53-gl-with-lm) | Apache 2.0 | `c7c350dd96416a344fd8998053ebebbf50bb3dad3a48dc920cb3a556ecfa8afc` |
-| `speech_program_3.zip` | The program that runs the Whisper models, for 64-bit Windows | [ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp) v1.9.6 built with Vulkan and `transcribe.cpp`. It also carries [Silero VAD](https://github.com/snakers4/silero-vad), the aligners' alphabets and the Microsoft C++ libraries | MIT | `SPEECH_SHA` |
+| `speech_program_3.zip` | The program that runs the Whisper models, for 64-bit Windows | [ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp) v1.9.6 built with Vulkan and `transcribe.cpp`. It also carries [Silero VAD](https://github.com/snakers4/silero-vad), the aligners' alphabets and the Microsoft C++ libraries | MIT | `a24f5de8348e4658be724546c53e1c47374946f497bb9f3729200d7ebb8c9647` |
 
 ## What was changed
 
