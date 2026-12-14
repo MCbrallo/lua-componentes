@@ -39,6 +39,8 @@ between 0 and 1. `scripts/background_fine.py` makes it.
 The `align_*.onnx` files come from the original weights with `scripts/export_aligner.py` and `scripts/shrink_onnx.py`.
 They are ONNX with 8-bit matrices and give the log probability of each character every 20 ms. The voice goes in at 16 kHz
 with mean 0 and standard deviation 1. Their alphabets are in `speech/`.
+The published files were exported when the script still named the input `voz` and the output `letras`. Lua reads
+the input name from the file, so a file exported today, with `voice` and `letters`, works the same.
 
 `speech_program_3.zip` is built by `.github/workflows/speech-program.yml` from `transcribe.cpp`, a small program on top of
 whisper.cpp that Lua talks to through standard input and output.
