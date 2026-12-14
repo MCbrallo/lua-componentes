@@ -1,0 +1,38 @@
+# Publishes the three small models that go inside Lua's installer as assets of release v1: photo upscaling, converted
+# from the Real-ESRGAN weights with scripts/upscale_x4.py, and the face detector and object tracker of OpenCV Zoo as
+# they are. installer\prepare_models.ps1 in Lua downloads them and checks their SHA-256.
+name: Bundled models
+on:
+  push:
+    branches: [main]
+    paths: [scripts/upscale_x4.py, .github/workflows/bundled-models.yml]
+  workflow_dispatch:
+permissions: { contents: write }
+env:
+  ZOO: 48b10fa505aeb51fbd127fc60a5c660040e823b7
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Real-ESRGAN to ONNX
+        run: |
+          pip install --quiet torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet onnx
+          curl -sSfLo realesr.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth
+          echo '8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292  realesr.pth' | sha256sum -c
+          python scripts/upscale_x4.py realesr.pth upscale_x4.onnx
+      - name: OpenCV Zoo
+        run: |
+          for p in face_detection_yunet/face_detection_yunet_2023mar.onnx object_tracking_vittrack/object_tracking_vittrack_2023sep.onnx; do
+            curl -sSfLO "https://media.githubusercontent.com/media/opencv/opencv_zoo/$ZOO/models/$p"
+          done
+          printf '%s\n' '8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4  face_detection_yunet_2023mar.onnx' \
+                        '2990f0b7cd44d92afa48cd97db6de7be113fc1d9594fddb74e2725c10478e91d  object_tracking_vittrack_2023sep.onnx' | sha256sum -c
+      - name: Publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          sha256sum upscale_x4.onnx face_detection_yunet_2023mar.onnx object_tracking_vittrack_2023sep.onnx
+          gh release upload v1 upscale_x4.onnx face_detection_yunet_2023mar.onnx object_tracking_vittrack_2023sep.onnx --clobber
