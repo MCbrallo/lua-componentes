@@ -21,6 +21,7 @@ The files are in [Releases](../../releases).
 | `upscale_x4.onnx` | Real-ESRGAN general x4 v3, upscales photos by 4. Goes inside Lua's installer | Xintao Wang and others, [xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) | BSD 3-Clause | `3f6d95e607c04e0478d23defa40783d8d7453aa3e81ffbfcc14ab647de0c0e28` |
 | `face_detection_yunet_2023mar.onnx` | YuNet, finds faces. Goes inside Lua's installer | Shiqi Yu and others, [opencv/opencv_zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) | MIT | `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4` |
 | `object_tracking_vittrack_2023sep.onnx` | VitTrack, follows an object through a shot. Goes inside Lua's installer | [opencv/opencv_zoo](https://github.com/opencv/opencv_zoo/tree/main/models/object_tracking_vittrack) | Apache 2.0 | `2990f0b7cd44d92afa48cd97db6de7be113fc1d9594fddb74e2725c10478e91d` |
+| `rife_v4.25.zip` | Practical-RIFE 4.25, makes the frames in between for smooth slow motion | hzwer, [hzwer/Practical-RIFE](https://github.com/hzwer/Practical-RIFE) | MIT | `e63d481b7ae5d4a4e6ad7ac5b410ff78f3bf7be3b51b2e38ca8152747abde5b4` |
 
 ## What was changed
 
@@ -47,7 +48,8 @@ whisper.cpp that Lua talks to through standard input and output.
 The scripts and `transcribe.cpp` are under the [MIT license](LICENSE). Each model keeps its own, in `licenses`.
 
 `upscale_x4.onnx` has the Real-ESRGAN weights unchanged, in 32 bits, exported by `scripts/upscale_x4.py`. The two
-OpenCV Zoo models are unchanged. `.github/workflows/bundled-models.yml` makes and publishes the three.
+OpenCV Zoo models are unchanged. `rife_v4.25.zip` is the Practical-RIFE release as it is. `.github/workflows/models.yml`
+makes and publishes these four.
 
 ## How it was made
 

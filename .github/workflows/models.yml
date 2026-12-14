@@ -1,11 +1,12 @@
-# Publishes the three small models that go inside Lua's installer as assets of release v1: photo upscaling, converted
-# from the Real-ESRGAN weights with scripts/upscale_x4.py, and the face detector and object tracker of OpenCV Zoo as
-# they are. installer\prepare_models.ps1 in Lua downloads them and checks their SHA-256.
-name: Bundled models
+# Publishes models as assets of release v1. Three go inside Lua's installer: photo upscaling, converted from the
+# Real-ESRGAN weights with scripts/upscale_x4.py, and the face detector and object tracker of OpenCV Zoo as they are.
+# installer\prepare_models.ps1 in Lua downloads them. Practical-RIFE 4.25, for smooth slow motion, is kept here as it is
+# so its download does not depend on a third-party mirror. Every file is checked against a fixed SHA-256 first.
+name: Models
 on:
   push:
     branches: [main]
-    paths: [scripts/upscale_x4.py, .github/workflows/bundled-models.yml]
+    paths: [scripts/upscale_x4.py, .github/workflows/models.yml]
   workflow_dispatch:
 permissions: { contents: write }
 env:
@@ -31,8 +32,14 @@ jobs:
           done
           printf '%s\n' '8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4  face_detection_yunet_2023mar.onnx' \
                         '2990f0b7cd44d92afa48cd97db6de7be113fc1d9594fddb74e2725c10478e91d  object_tracking_vittrack_2023sep.onnx' | sha256sum -c
+      - name: Practical-RIFE 4.25
+        run: |
+          # the official download is a Google Drive link; this mirror publishes the same zip with its LFS SHA-256
+          curl -sSfLo rife_v4.25.zip https://huggingface.co/Bash2X/RIFE-Models/resolve/main/RIFE_v4.25.zip
+          echo 'e63d481b7ae5d4a4e6ad7ac5b410ff78f3bf7be3b51b2e38ca8152747abde5b4  rife_v4.25.zip' | sha256sum -c
       - name: Publish
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          sha256sum upscale_x4.onnx face_detection_yunet_2023mar.onnx object_tracking_vittrack_2023sep.onnx
-          gh release upload v1 upscale_x4.onnx face_detection_yunet_2023mar.onnx object_tracking_vittrack_2023sep.onnx --clobber
+          F="upscale_x4.onnx face_detection_yunet_2023mar.onnx object_tracking_vittrack_2023sep.onnx rife_v4.25.zip"
+          sha256sum $F
+          gh release upload v1 $F --clobber
