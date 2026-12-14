@@ -1,9 +1,9 @@
 # Lua components
 
-The model files and the speech-to-text program that Lua, a video editor for Windows, downloads when a feature needs
-them. The models belong to their authors and keep their open licenses, which are in `licenses`. This repository keeps a
-fixed copy so that every version of Lua always finds the same file. Lua checks the SHA-256 of each file after
-downloading it.
+The model files and the speech-to-text program that Lua, a video editor for Windows, uses. Lua downloads most of them
+the first time a feature needs them, and three go inside its installer. The models belong to their authors and keep
+their open licenses, which are in `licenses`. This repository keeps a fixed copy so that every version of Lua always
+finds the same file. Lua checks the SHA-256 of each file after downloading it.
 
 The files are in [Releases](../../releases).
 
@@ -45,13 +45,13 @@ the input name from the file, so a file exported today, with `voice` and `letter
 `speech_program_3.zip` is built by `.github/workflows/speech-program.yml` from `transcribe.cpp`, a small program on top of
 whisper.cpp that Lua talks to through standard input and output.
 
-## License
-
-The scripts and `transcribe.cpp` are under the [MIT license](LICENSE). Each model keeps its own, in `licenses`.
-
 `upscale_x4.onnx` has the Real-ESRGAN weights unchanged, in 32 bits, exported by `scripts/upscale_x4.py`. The two
 OpenCV Zoo models are unchanged. `rife_v4.25.zip` is the Practical-RIFE release as it is. `.github/workflows/models.yml`
 makes and publishes these four.
+
+## License
+
+The scripts and `transcribe.cpp` are under the [MIT license](LICENSE). Each model keeps its own, in `licenses`.
 
 ## How it was made
 
