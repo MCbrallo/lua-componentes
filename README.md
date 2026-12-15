@@ -1,11 +1,14 @@
 # Lua components
 
-The model files and the speech-to-text program that Lua, a video editor for Windows, uses. Lua downloads most of them
+The model files and the speech-to-text program that Lua, a video editor for Windows and Mac, uses. Lua downloads most of them
 the first time a feature needs them, and three go inside its installer. The models belong to their authors and keep
 their open licenses, which are in `licenses`. This repository keeps a fixed copy so that every version of Lua always
 finds the same file. Lua checks the SHA-256 of each file after downloading it.
 
 The files are in [Releases](../../releases).
+
+`latest.json` holds the number of Lua's newest version. Installed copies read it once a day to offer the update.
+Release `ffmpeg-n8.1.4` keeps a copy of the FFmpeg build inside Lua's Windows installer.
 
 | File | What it is | Source | License | SHA-256 |
 |---|---|---|---|---|
